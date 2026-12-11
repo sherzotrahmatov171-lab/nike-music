@@ -93,6 +93,7 @@ async def download_track_callback(callback: CallbackQuery, config: Config) -> No
     if not callback.from_user or not callback.message or not callback.data:
         return
 
+    user_id = callback.from_user.id
     parts = callback.data.split(":")
     if len(parts) != 3:
         await callback.answer("Noto'g'ri so'rov.", show_alert=True)

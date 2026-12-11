@@ -49,7 +49,11 @@ def build_popular_artists_keyboard() -> InlineKeyboardMarkup:
             ],
             [
                 InlineKeyboardButton(
-                    text="🌍 Jahon xitlari (Top Hits)",
+                    text="🇺🇿 O'zbek xitlari",
+                    callback_data="artist:Ozbekcha xit qoshiqlar 2025",
+                ),
+                InlineKeyboardButton(
+                    text="🌍 Jahon xitlari",
                     callback_data="artist:Top Global Hits 2025",
                 ),
             ],
@@ -59,16 +63,18 @@ def build_popular_artists_keyboard() -> InlineKeyboardMarkup:
 HELP_TEXT = (
     "🎶 <b>Musiqa va Media Bot</b>\n\n"
     "Nimalar qila olaman:\n"
-    "1️⃣ <b>Qo'shiq topish:</b> Qo'shiq nomini yoki bir-ikki kuplet/so'zini yozing — "
-    "men sizga qo'shiqni topib MP3 qilib beraman.\n"
-    "2️⃣ <b>YouTube va Instagram:</b> YouTube yoki Instagram havolasini (link) tashlang — "
-    "videoni yuklab beraman, xohlasangiz darhol <b>Krug</b>, <b>Golos</b> yoki <b>MP3</b> qilib beraman.\n"
-    "3️⃣ <b>Krug (dumaloq video):</b> Qo'shiq yoki videoga reply qilib <code>kruk</code> / "
-    "<code>krug</code> deb yozing, yoki <code>/krug</code> kamandasini ishlating.\n"
-    "4️⃣ <b>Golos (ovozli xabar):</b> Qo'shiq yoki videoga reply qilib <code>goles</code> / "
-    "<code>golos</code> deb yozing, yoki <code>/golos</code> kamandasini ishlating.\n\n"
-    "💡 Shuningdek, qo'shiq yoki video yuborsangiz, ostidagi tugmalar orqali ham "
-    "bir bosishda <b>Krug</b> yoki <b>Golos</b> qilishingiz mumkin!"
+    "1️⃣ <b>Qo'shiqlarni tinglash:</b> Qo'shiq nomini yoki bir-ikki kuplet/so'zini yozing — "
+    "xohlagan qo'shiqni yoki <b>hammasini</b> birdaniga MP3 qilib tinglashingiz mumkin.\n"
+    "2️⃣ <b>Konsert rejimi:</b> Qo'shiq ostidagi <b>«🏟 Konsert rejimi»</b> tugmasini bosing "
+    "yoki <code>/konsert</code> (<code>konsert</code>) yozing.\n"
+    "3️⃣ <b>Sekinlashgan rejim (Slowed):</b> <b>«🐢 Sekinlashgan»</b> tugmasini bosing "
+    "yoki <code>/sekin</code> / <code>/slowed</code> yozing.\n"
+    "4️⃣ <b>Krug (dumaloq video):</b> <b>«🔵 Krug qilish»</b> tugmasini bosing "
+    "yoki <code>/krug</code> (<code>kruk</code>) yozing.\n"
+    "5️⃣ <b>Golos (ovozli xabar):</b> <b>«🎤 Golos qilish»</b> tugmasini bosing "
+    "yoki <code>/golos</code> (<code>goles</code>) yozing.\n"
+    "6️⃣ <b>YouTube va Instagram:</b> Havola (link) tashlang — videoni yuklab, "
+    "<b>Krug</b>, <b>Golos</b>, <b>Konsert</b>, <b>Slowed</b> yoki <b>MP3</b> qilib beraman!"
 )
 
 

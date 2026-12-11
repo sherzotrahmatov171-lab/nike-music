@@ -13,11 +13,38 @@ from aiogram.types import (
 
 from bot.config import Config
 from bot.handlers.media import build_media_action_keyboard
-from bot.services.music import download_audio, format_track_label, search_tracks
+from bot.services.music import TrackInfo, download_audio, format_track_label, search_tracks
 from bot.state import state
 
 logger = logging.getLogger(__name__)
 router = Router()
+
+
+async def _send_downloaded_track(
+    target_message: Message, track: TrackInfo, config: Config, user_id: int
+) -> bool:
+    """Bitta qo'shiqni MP3 qilib yuklaydi va Telegramga yuboradi."""
+    mp3_path = None
+    try:
+        mp3_path, title, performer, duration = await download_audio(
+            track.url, config.download_dir
+        )
+        sent = await target_message.answer_audio(
+            audio=FSInputFile(mp3_path),
+            title=title,
+            performer=performer or None,
+            duration=duration or None,
+            reply_markup=build_media_action_keyboard(),
+        )
+        if sent.audio:
+            state.last_media[user_id] = (sent.audio.file_id, ".mp3")
+        return True
+    except Exception as exc:
+        logger.exception("Yuklashda xatolik (%s): %s", track.title, exc)
+        return False
+    finally:
+        if mp3_path and mp3_path.exists():
+            mp3_path.unlink(missing_ok=True)
 
 
 async def _run_search_and_reply(
@@ -57,9 +84,18 @@ async def _run_search_and_reply(
         ]
         for idx, track in enumerate(tracks)
     ]
+    if len(tracks) > 1:
+        buttons.append(
+            [
+                InlineKeyboardButton(
+                    text=f"🎧 Hammasini tinglash ({len(tracks)} ta qo'shiq)",
+                    callback_data=f"dl_all:{search_id}",
+                )
+            ]
+        )
     keyboard = InlineKeyboardMarkup(inline_keyboard=buttons)
     await wait_msg.edit_text(
-        f"🎶 <b>«{query}»</b> bo'yicha topilgan qo'shiqlar:\nKeraklisini tanlang:",
+        f"🎶 <b>«{query}»</b> bo'yicha topilgan qo'shiqlar:\nTinglash uchun keraklisini yoki hammasini tanlang:",
         reply_markup=keyboard,
         parse_mode="HTML",
     )
@@ -88,6 +124,41 @@ async def artist_quick_search(callback: CallbackQuery, config: Config) -> None:
     await _run_search_and_reply(callback.message, artist_name, config)
 
 
+@router.callback_query(F.data.startswith("dl_all:"))
+async def download_all_tracks_callback(
+    callback: CallbackQuery, config: Config
+) -> None:
+    if not callback.from_user or not callback.message or not callback.data:
+        return
+
+    user_id = callback.from_user.id
+    search_id = callback.data.split(":", 1)[1]
+    tracks = state.search_cache.get(search_id)
+    if not tracks:
+        await callback.answer(
+            "Qidiruv natijasi eskirgan. Qaytadan qidiring.", show_alert=True
+        )
+        return
+
+    await callback.answer(f"⏳ {len(tracks)} ta qo'shiq yuklanmoqda...")
+    status_msg = await callback.message.answer(
+        f"🎧 <b>{len(tracks)} ta qo'shiq</b> navbat bilan yuborilmoqda...",
+        parse_mode="HTML",
+    )
+    sent_count = 0
+    try:
+        for track in tracks:
+            if await _send_downloaded_track(callback.message, track, config, user_id):
+                sent_count += 1
+        if sent_count == 0:
+            await callback.message.answer("❌ Qo'shiqlarni yuklab olishda xatolik yuz berdi.")
+    finally:
+        try:
+            await status_msg.delete()
+        except Exception:
+            pass
+
+
 @router.callback_query(F.data.startswith("dl:"))
 async def download_track_callback(callback: CallbackQuery, config: Config) -> None:
     if not callback.from_user or not callback.message or not callback.data:
@@ -112,30 +183,14 @@ async def download_track_callback(callback: CallbackQuery, config: Config) -> No
     status_msg = await callback.message.answer(
         f"⬇️ Yuklanmoqda: <b>{track.title}</b>", parse_mode="HTML"
     )
-
-    mp3_path = None
     try:
-        mp3_path, title, performer, duration = await download_audio(
-            track.url, config.download_dir
-        )
-        sent = await callback.message.answer_audio(
-            audio=FSInputFile(mp3_path),
-            title=title,
-            performer=performer or None,
-            duration=duration or None,
-            reply_markup=build_media_action_keyboard(),
-        )
-        if sent.audio:
-            state.last_media[user_id] = (sent.audio.file_id, ".mp3")
-    except Exception as exc:
-        logger.exception("Yuklashda xatolik: %s", exc)
-        await callback.message.answer(
-            "❌ Qo'shiqni yuklab olishda xatolik yuz berdi."
-        )
+        ok = await _send_downloaded_track(callback.message, track, config, user_id)
+        if not ok:
+            await callback.message.answer(
+                "❌ Qo'shiqni yuklab olishda xatolik yuz berdi."
+            )
     finally:
         try:
             await status_msg.delete()
         except Exception:
             pass
-        if mp3_path and mp3_path.exists():
-            mp3_path.unlink(missing_ok=True)

@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Environment & secrets
+.env
+
+# Runtime files
+downloads/
+*.mp3
+*.mp4
+*.ogg
+*.opus
+*.m4a
+*.webm
+*.log
+
+# IDE
+.vscode/
+.idea/

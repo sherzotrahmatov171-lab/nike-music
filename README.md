@@ -44,6 +44,6 @@ git init
 git add .
 git commit -m "Initial commit: Telegram music, krug & golos bot"
 git branch -M main
-git remote add origin https://github.com/<USERNAME>/<REPO_NAME>.git
+git remote add origin https://github.com/sherzotrahmatov171-lab/nike-music.git
 git push -u origin main
 ```

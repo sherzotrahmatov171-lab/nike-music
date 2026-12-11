@@ -19,6 +19,7 @@ downloads/
 *.m4a
 *.webm
 *.log
+*.zip
 
 # IDE
 .vscode/

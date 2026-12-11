@@ -13,26 +13,8 @@ ALLOWED_STATUSES = {"member", "administrator", "creator"}
 
 
 async def is_user_subscribed(bot: Bot, user_id: int, config: Config) -> bool:
-    """Foydalanuvchi majburiy kanal/guruhga obuna bo'lganligini tekshiradi."""
-    channel = config.required_channel
-    if not channel:
-        return True
-
-    chat_id: str | int = channel
-    if channel.lstrip("-").isdigit():
-        chat_id = int(channel)
-
-    try:
-        member = await bot.get_chat_member(chat_id=chat_id, user_id=user_id)
-        return member.status in ALLOWED_STATUSES
-    except (TelegramBadRequest, TelegramForbiddenError) as exc:
-        logger.warning(
-            "Obunani tekshirishda xatolik (kanal=%s, user=%s): %s",
-            channel,
-            user_id,
-            exc,
-        )
-        return False
+    """Majburiy obuna o'chirilgan: barcha foydalanuvchilarga ruxsat beriladi."""
+    return True
 
 
 def build_subscription_keyboard(config: Config) -> InlineKeyboardMarkup:

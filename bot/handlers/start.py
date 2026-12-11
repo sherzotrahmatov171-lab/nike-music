@@ -10,11 +10,6 @@ from aiogram.types import (
 )
 
 from bot.config import Config
-from bot.services.subscription import (
-    build_subscription_keyboard,
-    is_user_subscribed,
-    subscription_required_text,
-)
 
 router = Router()
 
@@ -81,16 +76,6 @@ HELP_TEXT = (
 async def cmd_start(message: Message, config: Config) -> None:
     if not message.from_user:
         return
-    subscribed = await is_user_subscribed(
-        message.bot, message.from_user.id, config
-    )
-    if not subscribed:
-        await message.answer(
-            subscription_required_text(config),
-            reply_markup=build_subscription_keyboard(config),
-            parse_mode="HTML",
-        )
-        return
 
     await message.answer(
         f"Assalomu alaykum, <b>{message.from_user.first_name}</b>!\n\n{HELP_TEXT}",
@@ -103,13 +88,6 @@ async def cmd_start(message: Message, config: Config) -> None:
 async def cmd_help(message: Message, config: Config) -> None:
     if not message.from_user:
         return
-    if not await is_user_subscribed(message.bot, message.from_user.id, config):
-        await message.answer(
-            subscription_required_text(config),
-            reply_markup=build_subscription_keyboard(config),
-            parse_mode="HTML",
-        )
-        return
     await message.answer(
         HELP_TEXT,
         reply_markup=build_popular_artists_keyboard(),
@@ -121,18 +99,9 @@ async def cmd_help(message: Message, config: Config) -> None:
 async def cb_check_subscription(callback: CallbackQuery, config: Config) -> None:
     if not callback.from_user or not callback.message:
         return
-    subscribed = await is_user_subscribed(
-        callback.bot, callback.from_user.id, config
+    await callback.answer("Obuna talab qilinmaydi ✅", show_alert=False)
+    await callback.message.edit_text(
+        HELP_TEXT,
+        reply_markup=build_popular_artists_keyboard(),
+        parse_mode="HTML",
     )
-    if subscribed:
-        await callback.answer("Obuna tasdiqlandi! ✅", show_alert=False)
-        await callback.message.edit_text(
-            f"✅ Obuna tasdiqlandi!\n\n{HELP_TEXT}",
-            reply_markup=build_popular_artists_keyboard(),
-            parse_mode="HTML",
-        )
-    else:
-        await callback.answer(
-            "Siz hali obuna bo'lmagansiz! Avval obuna bo'ling.",
-            show_alert=True,
-        )

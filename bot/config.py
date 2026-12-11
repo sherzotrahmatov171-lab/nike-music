@@ -28,9 +28,7 @@ def load_config() -> Config:
 
     required_channel = os.getenv("REQUIRED_CHANNEL", "").strip()
     required_channel_url = os.getenv("REQUIRED_CHANNEL_URL", "").strip()
-    required_channel_title = os.getenv(
-        "REQUIRED_CHANNEL_TITLE", "Rahmatov SHerzod Bunyodovich"
-    ).strip()
+    required_channel_title = os.getenv("REQUIRED_CHANNEL_TITLE", "").strip()
 
     if not required_channel_url and required_channel.startswith("@"):
         required_channel_url = f"https://t.me/{required_channel.lstrip('@')}"

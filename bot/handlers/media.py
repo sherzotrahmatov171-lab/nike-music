@@ -18,11 +18,6 @@ from aiogram.types import (
 from bot.config import Config
 from bot.services.media import convert_to_golos, convert_to_krug, convert_to_mp3
 from bot.services.music import download_video_from_url, extract_supported_url
-from bot.services.subscription import (
-    build_subscription_keyboard,
-    is_user_subscribed,
-    subscription_required_text,
-)
 from bot.state import state
 
 logger = logging.getLogger(__name__)
@@ -142,14 +137,6 @@ async def _handle_mode_request(
         return
     user_id = message.from_user.id
 
-    if not await is_user_subscribed(message.bot, user_id, config):
-        await message.answer(
-            subscription_required_text(config),
-            reply_markup=build_subscription_keyboard(config),
-            parse_mode="HTML",
-        )
-        return
-
     media_info: Optional[tuple[str, str]] = None
     if message.reply_to_message:
         media_info = extract_media_from_message(message.reply_to_message)
@@ -198,14 +185,6 @@ async def handle_social_link(message: Message, config: Config) -> None:
     if not message.from_user or not message.text:
         return
     user_id = message.from_user.id
-
-    if not await is_user_subscribed(message.bot, user_id, config):
-        await message.answer(
-            subscription_required_text(config),
-            reply_markup=build_subscription_keyboard(config),
-            parse_mode="HTML",
-        )
-        return
 
     url = extract_supported_url(message.text)
     if not url:
@@ -277,14 +256,6 @@ async def handle_uploaded_media(message: Message, config: Config) -> None:
         return
     user_id = message.from_user.id
 
-    if not await is_user_subscribed(message.bot, user_id, config):
-        await message.answer(
-            subscription_required_text(config),
-            reply_markup=build_subscription_keyboard(config),
-            parse_mode="HTML",
-        )
-        return
-
     media_info = extract_media_from_message(message)
     if not media_info:
         return
@@ -319,10 +290,6 @@ async def cb_media_to(callback: CallbackQuery, config: Config) -> None:
     if not callback.from_user or not callback.message:
         return
     user_id = callback.from_user.id
-
-    if not await is_user_subscribed(callback.bot, user_id, config):
-        await callback.answer("Avval kanalga obuna bo'ling!", show_alert=True)
-        return
 
     mode = callback.data.split(":", 1)[1]
     media_info = None
